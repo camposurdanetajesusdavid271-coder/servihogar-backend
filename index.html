@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServiHogar Pro - Sistema de Gestión de Servicios</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
+    <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <div id="pantalla-inicio" class="pantalla-pantalla activa">
+        <header class="header-publico">
+            <div class="logo">
+                <i class="fa-solid fa-house-chimney-user"></i>
+                <h1>ServiHogar</h1>
+            </div>
+            <div class="nav-publico">
+                <button id="btn-nav-login" class="btn-secundario">Ingresar</button>
+                <button id="btn-nav-registro" class="btn-principal">Unirse como Profesional / Cliente</button>
+            </div>
+        </header>
+
+        <main class="hero-main">
+            <div class="hero-textos">
+                <h2>La red de servicios para el hogar más confiable de Venezuela</h2>
+                <p>Encuentra de inmediato personal calificado para limpieza, cocina y lavandería en tu zona residencial, o impulsa tu negocio independiente ofreciendo tus servicios profesionales.</p>
+                <div class="hero-caracteristicas">
+                    <div class="char-item"><i class="fa-solid fa-map-location-dot"></i> Geocercas precisas</div>
+                    <div class="char-item"><i class="fa-solid fa-comments"></i> Chat en tiempo real</div>
+                    <div class="char-item"><i class="fa-solid fa-calculator"></i> Tarifas transparentes</div>
+                </div>
+            </div>
+            <div class="hero-imagen">
+                <img src="https://cdn-icons-png.flaticon.com/512/3253/3253244.png" alt="ServiHogar Ilustración">
+            </div>
+        </main>
+    </div>
+
+    <div id="pantalla-cliente" class="pantalla-pantalla">
+        <header class="header-app">
+            <div class="app-info-usuario">
+                <div class="avatar-mini"><i class="fa-solid fa-user"></i></div>
+                <div>
+                    <span class="rol-tag cliente">Cliente</span>
+                    <h3 id="nombre-cliente-nav">Cargando...</h3>
+                </div>
+            </div>
+            <button class="btn-logout btn-alerta"><i class="fa-solid fa-right-from-bracket"></i> Salir</button>
+        </header>
+
+        <div class="contenedor-app-cliente">
+            <div class="barra-filtros">
+                <div class="filtro-campo">
+                    <label><i class="fa-solid fa-map"></i> Estado</label>
+                    <select id="filtro-estado-cliente">
+                        <option value="">Todos los Estados</option>
+                        <option value="Zulia">Zulia</option>
+                        <option value="Miranda">Miranda</option>
+                        <option value="Carabobo">Carabobo</option>
+                        <option value="Distrito Capital">Distrito Capital</option>
+                    </select>
+                </div>
+                <div class="filtro-campo">
+                    <label><i class="fa-solid fa-location-crosshairs"></i> Sector / Municipio</label>
+                    <select id="filtro-zona-cliente">
+                        <option value="">Todas las zonas</option>
+                    </select>
+                </div>
+                <button id="btn-ejecutar-busqueda" class="btn-principal"><i class="fa-solid fa-magnifying-glass"></i> Filtrar Profesionales</button>
+            </div>
+
+            <div class="zona-catalogo-trabajadores">
+                <div id="grid-preply-trabajadores" class="grid-preply">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="pantalla-trabajador" class="pantalla-pantalla">
+        <header class="header-app">
+            <div class="app-info-usuario">
+                <img id="foto-perfil-nav" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="avatar-mini-img" alt="Foto Perfil">
+                <div>
+                    <span class="rol-tag trabajador">Profesional</span>
+                    <h3 id="nombre-trabajador-nav">Cargando...</h3>
+                </div>
+            </div>
+            <div class="controles-rapidos-trabajador">
+                <div class="status-toggle-container">
+                    <span id="txt-estado-disponibilidad">Desconectado</span>
+                    <label class="switch">
+                        <input type="checkbox" id="chk-disponibilidad-trabajador">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <button id="btn-abrir-mi-perfil-lateral" class="btn-secundario"><i class="fa-solid fa-user-gear"></i> Configurar Perfil</button>
+                <button class="btn-logout btn-alerta"><i class="fa-solid fa-right-from-bracket"></i> Salir</button>
+            </div>
+        </header>
+
+        <div class="layout-meteoblue">
+            <aside class="sidebar-trabajador">
+                <div class="seccion-sidebar-panel">
+                    <h3 class="titulo-desplegable" onclick="document.getElementById('panel-solicitudes-trabajador').classList.toggle('oculto')">
+                        <span><i class="fa-solid fa-bell"></i> Solicitudes de Trabajo</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </h3>
+                    <div id="panel-solicitudes-trabajador" class="lista-notificaciones-internas">
+                        </div>
+                </div>
+
+                <div class="seccion-sidebar-panel panel-chats-activos">
+                    <h3 class="titulo-desplegable" onclick="document.getElementById('lista-conversaciones-trabajador').classList.toggle('oculto')">
+                        <span><i class="fa-solid fa-comments"></i> Mensajes de Clientes</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </h3>
+                    <div id="lista-conversaciones-trabajador" class="conversaciones-bandeja">
+                        </div>
+                </div>
+            </aside>
+
+            <main class="mapa-panel-principal">
+                <div id="mapa-cobertura-trabajador"></div>
+                <div id="indicador-ruta-caja" class="caja-flotante-mapa" style="display: none;">
+                    <h4><i class="fa-solid fa-route"></i> Ruta de Servicio Activa</h4>
+                    <p id="txt-detalles-ruta">Dirígete a la ubicación del cliente...</p>
+                    <button id="btn-finalizar-servicio-ruta" class="btn-alerta btn-pequeno">Finalizar Servicio</button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+
+    <div id="modal-registro" class="capa-modal">
+        <div class="contenido-modal">
+            <span class="cerrar-modal-btn" onclick="cerrarModal('modal-registro')">&times;</span>
+            <h2>Crear Nueva Cuenta</h2>
+            <form id="form-registro-sistema">
+                <div class="campo-grupo">
+                    <label>Nombre Completo</label>
+                    <input type="text" id="reg-nombre" placeholder="Ej. Juan Pérez" required>
+                </div>
+                <div class="campo-grupo">
+                    <label>Correo Electrónico</label>
+                    <input type="email" id="reg-correo" placeholder="correo@ejemplo.com" required>
+                </div>
+                <div class="campo-grupo">
+                    <label>Contraseña de Acceso</label>
+                    <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" required>
+                </div>
+                <div class="campo-grupo">
+                    <label>Tipo de Usuario (Rol)</label>
+                    <select id="reg-rol" required>
+                        <option value="" disabled selected>Selecciona tu rol...</option>
+                        <option value="cliente">Quiero contratar servicios (Cliente)</option>
+                        <option value="trabajador">Quiero ofrecer mis servicios (Trabajador)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-principal btn-bloque">Completar Registro</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-login" class="capa-modal">
+        <div class="contenido-modal-corto">
+            <span class="cerrar-modal-btn" onclick="cerrarModal('modal-login')">&times;</span>
+            <h2>Ingreso al Sistema</h2>
+            <form id="form-login-sistema">
+                <div class="campo-grupo">
+                    <label>Correo Electrónico</label>
+                    <input type="email" id="login-correo" placeholder="correo@ejemplo.com" required>
+                </div>
+                <div class="campo-grupo">
+                    <label>Contraseña</label>
+                    <input type="password" id="login-password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-principal btn-bloque">Iniciar Sesión</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-perfil-trabajador" class="capa-modal">
+        <div class="contenido-modal">
+            <span class="cerrar-modal-btn" id="btn-cerrar-perfil-x" onclick="cerrarModal('modal-perfil-trabajador')">&times;</span>
+            <h2>Configuración del Perfil Profesional</h2>
+            <p class="subtitulo-modal">Completa tu información para aparecer en las búsquedas.</p>
+            
+            <form id="form-perfil-data" enctype="multipart/form-data">
+                <div class="zona-carga-foto">
+                    <div class="previsualizacion-foto" id="wrapper-foto-perfil">
+                        <img id="img-perfil-preview" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Avatar">
+                    </div>
+                    <div class="controles-foto">
+                        <label for="input-foto-archivo" class="btn-secundario btn-pequeno">
+                            <i class="fa-solid fa-camera"></i> Subir foto desde PC
+                        </label>
+                        <input type="file" id="input-foto-archivo" accept="image/*" style="display: none;">
+                        <span id="nombre-archivo-foto" class="txt-subido">Ningún archivo seleccionado</span>
+                    </div>
+                </div>
+
+                <div class="dos-columnas">
+                    <div class="campo-grupo">
+                        <label>Sexo</label>
+                        <select id="perf-sexo" required>
+                            <option value="Masculino">Masculino</option>
+                            <option value="Femenino">Femenino</option>
+                            <option value="Otro">Otro / No especificar</option>
+                        </select>
+                    </div>
+                    <div class="campo-grupo">
+                        <label>Tarifa por Hora ($ USD)</label>
+                        <input type="number" id="perf-tarifa" placeholder="Ej. 12" min="1" required>
+                    </div>
+                </div>
+
+                <div class="dos-columnas">
+                    <div class="campo-grupo">
+                        <label>Estado Operativo</label>
+                        <select id="perf-estado" required>
+                            <option value="Zulia" selected>Zulia</option>
+                            <option value="Miranda">Miranda</option>
+                            <option value="Carabobo">Carabobo</option>
+                            <option value="Distrito Capital">Distrito Capital</option>
+                        </select>
+                    </div>
+                    <div class="campo-grupo">
+                        <label>Sector / Geocerca Primaria</label>
+                        <select id="perf-zona" required>
+                            <option value="" disabled selected>Selecciona tu sector...</option>
+                            <option value="Maracaibo">Maracaibo</option>
+                            <option value="San Francisco">San Francisco</option>
+                            <option value="Cabimas">Cabimas</option>
+                            <option value="Ciudad Ojeda">Ciudad Ojeda</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="campo-grupo">
+                    <label>Especialidades / Servicios Ofrecidos</label>
+                    <div class="grupo-checkboxes-servicios">
+                        <label class="item-check"><input type="checkbox" value="Limpieza" class="chk-serv"> Limpieza del Hogar</label>
+                        <label class="item-check"><input type="checkbox" value="Cocina" class="chk-serv"> Cocina Profesional / Prep</label>
+                        <label class="item-check"><input type="checkbox" value="Lavanderia" class="chk-serv"> Lavandería y Planchado</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-exito btn-bloque">Guardar Cambios de Perfil</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-chat-sistema" class="capa-modal">
+        <div class="contenido-modal-chat">
+            <div class="header-modal-chat">
+                <div class="chat-usuario-destino">
+                    <i class="fa-solid fa-comments"></i>
+                    <h3 id="chat-nombre-corresponsal">Conversación</h3>
+                </div>
+                <span class="cerrar-modal-btn" onclick="cerrarModal('modal-chat-sistema')">&times;</span>
+            </div>
+            
+            <div id="cuerpo-mensajes-historial" class="cuerpo-chat-mensajes">
+                </div>
+
+            <div class="input-chat-barra">
+                <button id="btn-compartir-ubicacion" class="btn-secundario btn-pequeno" style="border-radius: 50%; width: 45px; height: 45px; padding: 0;" title="Compartir mi ubicación">
+                    <i class="fa-solid fa-location-crosshairs"></i>
+                </button>
+                <input type="text" id="input-texto-mensaje" placeholder="Escribe un mensaje...">
+                <button id="btn-enviar-mensaje-chat" class="btn-principal"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+
+            <div id="bloque-acciones-pago-cliente" class="barra-pago-chat" style="display: none;">
+                <button id="btn-solicitar-contratacion-flotante" class="btn-exito btn-bloque">
+                    <i class="fa-solid fa-dollar-sign"></i> Proceder a Contratar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-pago-simulador" class="capa-modal">
+        <div class="contenido-modal-corto">
+            <span class="cerrar-modal-btn" onclick="cerrarModal('modal-pago-simulador')">&times;</span>
+            <h2>Pasarela de Pago Simulado</h2>
+            <div class="formulario-estatico">
+                <div class="campo-grupo">
+                    <label>Canal Financiero</label>
+                    <select id="pago-metodo">
+                        <option value="Pago Movil">Pago Móvil Interbancario</option>
+                        <option value="Zelle">Zelle Transfer</option>
+                        <option value="Efectivo">Efectivo ($ USD)</option>
+                    </select>
+                </div>
+                <div class="campo-grupo">
+                    <label>Monto Base Acordado ($)</label>
+                    <input type="number" id="pago-monto-base" placeholder="Ej. 40" min="1">
+                </div>
+
+                <div class="tabla-comision-desglose">
+                    <div class="fila-comision">
+                        <span>Monto del Profesional:</span>
+                        <span id="calc-monto-trabajador">$0.00</span>
+                    </div>
+                    <div class="fila-comision">
+                        <span>Comisión Plataforma (15%):</span>
+                        <span id="calc-monto-comision" class="txt-alerta">$0.00</span>
+                    </div>
+                    <hr>
+                    <div class="fila-comision total">
+                        <span>Total a Facturar:</span>
+                        <span id="calc-monto-total" class="txt-exito">$0.00</span>
+                    </div>
+                </div>
+
+                <button id="btn-ejecutar-pago-final" class="btn-exito btn-bloque" disabled>
+                    <i class="fa-solid fa-shield-checkmark"></i> Confirmar Pago
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
